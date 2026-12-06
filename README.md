@@ -1,7 +1,7 @@
-## Docker Alloy
+## 容器化
 
-Docker Alloy provides a containerized setup for running Grafana Alloy, making it easier to collect, process, and forward telemetry data in a consistent and portable environment. It is designed to simplify deployment and configuration for monitoring, observability, and log management workflows.
+Docker Alloy 提供了运行 Grafana Alloy 的容器化方案，让你能在一致、可移植的环境中更轻松地采集、处理和转发遥测数据。它旨在简化部署与配置，适用于监控、可观测性及日志管理等工作流。
 
-## Upstream
+## 上游
 
 [Alloy](https://github.com/grafana/alloy/) by Grafana

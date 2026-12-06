@@ -1,4 +1,4 @@
-FROM node:26-alpine3.23 AS ui-builder
+FROM node:26-alpine3.24 AS ui-builder
 
 ARG VERSION=1.22.0
 
@@ -19,7 +19,7 @@ RUN set -eux \
     && npm run build
 
 
-FROM golang:1.27-alpine3.23 AS go-builder
+FROM golang:1.27-alpine3.24 AS go-builder
 
 ARG TARGETOS
 ARG TARGETARCH
@@ -51,7 +51,7 @@ RUN GOOS="$TARGETOS" GOARCH="$TARGETARCH" GOARM=${TARGETVARIANT#v} \
     SKIP_UI_BUILD=1 \
     make alloy
 
-FROM alpine:3.23
+FROM alpine:3.24
 
 ARG UID="473"
 ARG USERNAME="alloy"
