@@ -1,9 +1,15 @@
 #!/bin/sh
 set -e
 
-# first arg is `-l` or `--some-option`
-if [ "${1#-}" != "$1" ]; then
-    set -- alloy "$@"
+if [ "$#" -eq 0 ]; then
+    exec alloy
 fi
+
+# Alloy v1.22 CLI commands and aliases, including Cobra's completion requests.
+case "$1" in
+    completion|convert|fmt|format|gql|graphql|help|otel|otel-supervisor|run|tools|validate|__complete|__completeNoDesc|-*)
+        set -- alloy "$@"
+        ;;
+esac
 
 exec "$@"

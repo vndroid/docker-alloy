@@ -13,9 +13,9 @@ WORKDIR /ui
 
 RUN set -eux \
     && git clone -b v${VERSION} --single-branch --depth=1 https://github.com/grafana/alloy.git \
-    && cp -a alloy/internal/web/ui/* /ui \
+    && cp -a alloy/internal/web/ui/. /ui \
     && rm -rf alloy \
-    && npm install \
+    && npm ci --no-audit --no-fund \
     && npm run build
 
 
@@ -58,21 +58,24 @@ ARG USERNAME="alloy"
 
 LABEL org.opencontainers.image.source="https://github.com/grafana/alloy"
 
-RUN apk add --no-cache ca-certificates tzdata musl-utils
+RUN apk add --no-cache bash ca-certificates tzdata musl-utils
 
 COPY --from=go-builder --chown=${UID}:${UID} /go/src/github.com/grafana/alloy/build/alloy /usr/local/bin/
 COPY --from=go-builder --chown=${UID}:${UID} /go/src/github.com/grafana/alloy/example-config.alloy /etc/alloy/config.alloy
 COPY --from=go-builder --chown=${UID}:${UID} /go/src/github.com/grafana/alloy/packaging/docker/otelcol.sh /bin/otelcol
+COPY --from=go-builder --chown=${UID}:${UID} /go/src/github.com/grafana/alloy/packaging/docker/otel-supervisor.sh /bin/otel-supervisor
 COPY docker-entrypoint.sh /usr/local/bin/
 
 RUN set -x \
     && addgroup -S -g $UID $USERNAME \
     && adduser -S -u $UID -G $USERNAME $USERNAME \
-    && mkdir -p /var/lib/alloy/data \
+    && ln -s /usr/local/bin/alloy /bin/alloy \
+    && mkdir -p /var/lib/alloy/data /var/lib/alloy/supervisor \
     && chown -R $USERNAME:$USERNAME /var/lib/alloy \
     && chmod -R 770 /var/lib/alloy \
-    && chmod 755 /bin/otelcol
+    && sed -i '1s|^#!/usr/bin/sh$|#!/bin/sh|' /bin/otelcol /bin/otel-supervisor \
+    && chmod 755 /bin/otelcol /bin/otel-supervisor
 
 ENTRYPOINT ["docker-entrypoint.sh"]
 ENV ALLOY_DEPLOY_MODE=docker
-CMD ["alloy", "run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy/data"]
+CMD ["run", "/etc/alloy/config.alloy", "--storage.path=/var/lib/alloy/data"]
